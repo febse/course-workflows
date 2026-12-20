@@ -10,7 +10,7 @@ on:
         default: "1.11.9"
       apt-packages:
         type: string
-        default: "libpango1.0-dev"
+        default: ""
       use-r:
         type: boolean
         default: false

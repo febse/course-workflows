@@ -10,7 +10,7 @@ on:
       apt-packages:
         description: "Extra Ubuntu packages, space separated"
         type: string
-        default: "libpango1.0-dev"
+        default: ""
       use-r:
         description: "Install R and the conda environment from environment.yml"
         type: boolean

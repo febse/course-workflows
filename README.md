@@ -13,7 +13,7 @@ The course repository needs `pyproject.toml` (Python version and dependencies, u
 ## Inputs
 
 - `quarto-version` (default `1.11.9`)
-- `apt-packages` (default `libpango1.0-dev`; use `""` for none)
+- `apt-packages` (default none): extra Ubuntu packages, space separated
 - `use-r` (default `false`): sets up the conda environment from `environment.yml`, for courses that need R
 
 Example for a course with R:
