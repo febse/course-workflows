@@ -59,7 +59,13 @@ jobs:
           version: ${{ inputs.quarto-version }}
 
       - name: Install Quarto extensions
-        run: grep -v '^#' quarto-extensions.txt | grep . | xargs -n1 quarto add --no-prompt
+        # Installed from a temporary directory: `quarto add` fails inside a project whose
+        # _quarto.yml uses a project type (`type: courses`) that is not installed yet.
+        run: |
+          tmp=$(mktemp -d)
+          (cd "$tmp" && grep -v '^#' "$GITHUB_WORKSPACE/quarto-extensions.txt" | grep . | xargs -n1 quarto add --no-prompt)
+          mkdir -p _extensions
+          cp -r "$tmp/_extensions/." _extensions/
 
       - name: Render Quarto
         run: uv run quarto render .

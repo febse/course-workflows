@@ -8,7 +8,7 @@ Copy `templates/pr-build.yml` and `templates/publish.yml` into `.github/workflow
 Each is a stub that calls a workflow here, pinned to the major tag `@v1`.
 
 The course repository needs `pyproject.toml` (Python version and dependencies, used by `uv sync`) and
-`quarto-extensions.txt` (one `owner/repo@tag` per line).
+`quarto-extensions.txt` (one `owner/repo@tag` per line; installed from a temporary directory, see `build.yml`).
 
 ## Inputs
 
