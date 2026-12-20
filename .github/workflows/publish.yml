@@ -1,0 +1,44 @@
+name: Publish course book
+
+# Reusable workflow: renders the book of the calling repository and deploys it to GitHub Pages.
+# The caller must grant `contents: read`, `pages: write` and `id-token: write`.
+on:
+  workflow_call:
+    inputs:
+      quarto-version:
+        type: string
+        default: "1.11.9"
+      apt-packages:
+        type: string
+        default: "libpango1.0-dev"
+      use-r:
+        type: boolean
+        default: false
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: febse/course-workflows/.github/workflows/build.yml@v1
+    with:
+      quarto-version: ${{ inputs.quarto-version }}
+      apt-packages: ${{ inputs.apt-packages }}
+      use-r: ${{ inputs.use-r }}
+      upload-pages-artifact: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,69 @@
+name: Build course book
+
+# Reusable workflow: renders the Quarto book of the calling repository.
+on:
+  workflow_call:
+    inputs:
+      quarto-version:
+        type: string
+        default: "1.11.9"
+      apt-packages:
+        description: "Extra Ubuntu packages, space separated"
+        type: string
+        default: "libpango1.0-dev"
+      use-r:
+        description: "Install R and the conda environment from environment.yml"
+        type: boolean
+        default: false
+      upload-pages-artifact:
+        description: "Upload _site as the GitHub Pages artifact"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Ubuntu packages
+        if: inputs.apt-packages != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${{ inputs.apt-packages }}
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: "pyproject.toml"
+
+      - name: Install Python dependencies
+        run: uv sync
+
+      - name: Set up R environment
+        if: inputs.use-r
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: ""
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: ${{ inputs.quarto-version }}
+
+      - name: Install Quarto extensions
+        run: grep -v '^#' quarto-extensions.txt | grep . | xargs -n1 quarto add --no-prompt
+
+      - name: Render Quarto
+        run: uv run quarto render .
+
+      - name: Upload Pages artifact
+        if: inputs.upload-pages-artifact
+        uses: actions/upload-pages-artifact@v3

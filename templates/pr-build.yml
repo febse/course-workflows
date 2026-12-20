@@ -1,0 +1,9 @@
+name: Quarto PR Build
+
+on:
+  pull_request:
+    branches: main
+
+jobs:
+  build:
+    uses: febse/course-workflows/.github/workflows/build.yml@v1
